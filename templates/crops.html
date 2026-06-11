@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Crops{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">MongoDB</span>
+            <h2>Supported <span class="text-gradient">Crops Database</span></h2>
+            <p>Crop information powered by MongoDB — {{ crops|length }} crops available</p>
+            {% if mongo_connected %}
+            <span class="mongo-status connected"><i class="fas fa-database"></i> MongoDB Connected</span>
+            {% else %}
+            <span class="mongo-status fallback"><i class="fas fa-database"></i> Using Fallback Data</span>
+            {% endif %}
+        </div>
+
+        <div class="crops-detail-grid">
+            {% for crop in crops %}
+            <div class="crop-detail-card animate-on-scroll">
+                <div class="crop-detail-header" style="border-color: {{ crop.color or '#2d6a4f' }}">
+                    <div class="crop-detail-icon" style="background: {{ crop.color or '#2d6a4f' }}20; color: {{ crop.color or '#2d6a4f' }}">
+                        <i class="fas {{ crop.icon or 'fa-leaf' }}"></i>
+                    </div>
+                    <div>
+                        <h3>{{ crop.name }}</h3>
+                        <span class="scientific-name">{{ crop.scientific_name }}</span>
+                    </div>
+                </div>
+                <p class="crop-description">{{ crop.description }}</p>
+                <div class="crop-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <div>
+                            <strong>Season</strong>
+                            <span>{{ crop.growing_season }}</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-mountain"></i>
+                        <div>
+                            <strong>Soil</strong>
+                            <span>{{ crop.ideal_soil }}</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-tint"></i>
+                        <div>
+                            <strong>Water</strong>
+                            <span>{{ crop.water_needs }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="crop-diseases">
+                    <strong>Common Diseases:</strong>
+                    <div class="disease-tags">
+                        {% for disease in crop.common_diseases %}
+                        <span class="disease-tag">{{ disease }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <a href="{{ url_for('detect') }}?crop={{ crop.name }}" class="btn btn-primary btn-sm btn-block">
+                    <i class="fas fa-camera"></i> Detect {{ crop.name }} Disease
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

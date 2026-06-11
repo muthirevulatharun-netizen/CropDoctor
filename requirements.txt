@@ -1,0 +1,10 @@
+# AgriVision AI - Python Dependencies
+Flask==3.0.0
+Werkzeug==3.0.1
+Pillow==10.1.0
+reportlab==4.0.7
+requests==2.31.0
+numpy==1.26.2
+tensorflow==2.15.0
+gunicorn==21.2.0
+pymongo==4.6.1

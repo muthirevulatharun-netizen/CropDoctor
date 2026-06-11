@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+        <div class="hero-text animate-fade-up">
+            <span class="hero-badge"><i class="fas fa-robot"></i> AI-Powered Agriculture</span>
+            <h1>Detect Crop Diseases <span class="text-gradient">Instantly</span></h1>
+            <p>Upload a leaf image and get accurate disease diagnosis with treatment recommendations. Protect your crops with cutting-edge deep learning technology.</p>
+            <div class="hero-actions">
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('detect') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-camera"></i> Start Detection
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-rocket"></i> Get Started Free
+                    </a>
+                {% endif %}
+                <a href="#features" class="btn btn-outline btn-lg">Learn More</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <strong>38+</strong><span>Disease Classes</span>
+                </div>
+                <div class="stat-item">
+                    <strong>8</strong><span>Crop Types</span>
+                </div>
+                <div class="stat-item">
+                    <strong>95%</strong><span>Accuracy</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual animate-fade-left">
+            <div class="hero-card">
+                <div class="scan-animation">
+                    <i class="fas fa-leaf scan-icon"></i>
+                    <div class="scan-line"></div>
+                </div>
+                <div class="scan-result">
+                    <span class="result-label">Detection Result</span>
+                    <span class="result-disease">Early Blight</span>
+                    <div class="result-confidence">
+                        <div class="confidence-bar" style="width: 92%"></div>
+                        <span>92% Confidence</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Features</span>
+            <h2>Everything You Need for <span class="text-gradient">Healthy Crops</span></h2>
+            <p>Comprehensive disease detection and farming intelligence platform</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3>AI Disease Detection</h3>
+                <p>CNN-based deep learning model trained on PlantVillage dataset for accurate disease identification.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-cloud-sun"></i></div>
+                <h3>Weather Integration</h3>
+                <p>Real-time weather data with disease risk alerts and farming recommendations.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-file-medical"></i></div>
+                <h3>Treatment Plans</h3>
+                <p>Detailed organic and chemical treatment options with fertilizer suggestions.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Analytics Dashboard</h3>
+                <p>Track scan history, view statistics, and monitor crop health trends over time.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-file-pdf"></i></div>
+                <h3>PDF Reports</h3>
+                <p>Download professional prediction reports and export history to CSV.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                <h3>Mobile Ready</h3>
+                <p>Capture photos directly from your phone camera for instant field diagnosis.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Supported Crops -->
+<section class="section section-alt" id="crops">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Crops</span>
+            <h2>Supported <span class="text-gradient">Crop Types</span></h2>
+        </div>
+        <div class="crops-grid">
+            {% for crop in crops %}
+            <a href="{{ url_for('crops_page') }}" class="crop-card animate-on-scroll">
+                <div class="crop-icon">
+                    <i class="fas {{ crop.icon if crop.icon else 'fa-leaf' }}"></i>
+                </div>
+                <h4>{{ crop.name if crop.name else crop }}</h4>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="text-center" style="margin-top: 30px;">
+            <a href="{{ url_for('crops_page') }}" class="btn btn-outline">
+                <i class="fas fa-database"></i> View Full Crop Database (MongoDB)
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="section" id="about">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-content animate-on-scroll">
+                <span class="section-badge">About</span>
+                <h2>Smart Agriculture for a <span class="text-gradient">Sustainable Future</span></h2>
+                <p>AgriVision AI leverages state-of-the-art convolutional neural networks to help farmers, agronomists, and agricultural students identify crop diseases early — before they devastate yields.</p>
+                <p>Our system analyzes leaf images in seconds, providing confidence scores, severity assessments, and actionable treatment recommendations powered by comprehensive plant pathology data.</p>
+                <p style="margin-top: 16px; font-style: italic; color: var(--primary);">
+                    <i class="fas fa-code"></i> Developed by <strong>Tharun</strong>
+                </p>
+                <ul class="about-list">
+                    <li><i class="fas fa-check-circle"></i> Trained on 50,000+ PlantVillage images</li>
+                    <li><i class="fas fa-check-circle"></i> MongoDB crop database with detailed metadata</li>
+                    <li><i class="fas fa-check-circle"></i> Top-3 disease probability ranking</li>
+                    <li><i class="fas fa-check-circle"></i> Severity level classification</li>
+                    <li><i class="fas fa-check-circle"></i> Organic & chemical treatment database</li>
+                </ul>
+            </div>
+            <div class="about-visual animate-on-scroll">
+                <div class="tech-stack">
+                    <div class="tech-item"><i class="fab fa-python"></i><span>Python</span></div>
+                    <div class="tech-item"><i class="fas fa-fire"></i><span>Flask</span></div>
+                    <div class="tech-item"><i class="fas fa-brain"></i><span>TensorFlow</span></div>
+                    <div class="tech-item"><i class="fas fa-database"></i><span>SQLite</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="section section-alt" id="contact">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Contact</span>
+            <h2>Get in <span class="text-gradient">Touch</span></h2>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <i class="fas fa-envelope"></i>
+                <h4>Email</h4>
+                <p>support@agrivision.ai</p>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-code"></i>
+                <h4>GitHub</h4>
+                <p>github.com/agrivision-ai</p>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-book"></i>
+                <h4>Documentation</h4>
+                <p>docs.agrivision.ai</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

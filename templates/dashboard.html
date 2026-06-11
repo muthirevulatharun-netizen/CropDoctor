@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back, {{ session.get('username') }}! Here's your crop health overview.</p>
+            </div>
+            <a href="{{ url_for('detect') }}" class="btn btn-primary">
+                <i class="fas fa-camera"></i> New Scan
+            </a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-green"><i class="fas fa-search"></i></div>
+                <div class="stat-info">
+                    <h3>{{ total_scans }}</h3>
+                    <p>Total Scans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-blue"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h3>{{ healthy_count }}</h3>
+                    <p>Healthy Plants</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-orange"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="stat-info">
+                    <h3>{{ total_scans - healthy_count }}</h3>
+                    <p>Diseases Found</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-purple"><i class="fas fa-cloud-sun"></i></div>
+                <div class="stat-info">
+                    <h3>{{ weather.temperature }}°C</h3>
+                    <p>{{ weather.description|title }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Recent Predictions -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Predictions</h3>
+                    <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_predictions %}
+                        <div class="prediction-list">
+                            {% for pred in recent_predictions %}
+                            <a href="{{ url_for('result', prediction_id=pred.id) }}" class="prediction-item">
+                                <div class="pred-info">
+                                    <strong>{{ pred.disease_name }}</strong>
+                                    <span>{{ pred.crop_type or 'Unknown' }} · {{ pred.created_at }}</span>
+                                </div>
+                                <div class="pred-confidence">
+                                    <span class="badge badge-{{ 'success' if pred.disease_name == 'Healthy' else 'warning' }}">
+                                        {{ "%.1f"|format(pred.confidence) }}%
+                                    </span>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-camera"></i>
+                            <p>No scans yet. Start your first detection!</p>
+                            <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">Scan Now</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-pie"></i> Disease Distribution</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="diseaseChart" height="250"></canvas>
+                </div>
+            </div>
+
+            <!-- Weather & Alerts -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cloud-sun-rain"></i> Weather & Alerts</h3>
+                </div>
+                <div class="card-body">
+                    <div class="weather-widget">
+                        <div class="weather-main">
+                            <span class="weather-temp">{{ weather.temperature }}°C</span>
+                            <span class="weather-desc">{{ weather.description|title }}</span>
+                        </div>
+                        <div class="weather-details">
+                            <span><i class="fas fa-tint"></i> Humidity: {{ weather.humidity }}%</span>
+                            <span><i class="fas fa-wind"></i> Wind: {{ weather.wind_speed }} m/s</span>
+                        </div>
+                    </div>
+                    {% for rec in weather_recs %}
+                    <div class="alert-item alert-{{ rec.type }}">
+                        <i class="fas fa-{{ 'exclamation-circle' if rec.type == 'alert' else 'info-circle' }}"></i>
+                        {{ rec.message }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Crop Stats -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-seedling"></i> Crops Scanned</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="cropChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const diseaseData = {{ disease_stats | tojson }};
+    const cropData = {{ crop_stats | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

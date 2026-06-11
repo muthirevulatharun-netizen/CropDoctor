@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Prediction History</h1>
+                <p>View and manage your past disease detections</p>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('api_export_history') }}" class="btn btn-outline">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
+                <a href="{{ url_for('detect') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Scan
+                </a>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-bar">
+            <form method="GET" action="{{ url_for('history') }}">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search by disease or crop...">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </form>
+        </div>
+
+        {% if predictions %}
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Date</th>
+                        <th>Crop</th>
+                        <th>Disease</th>
+                        <th>Confidence</th>
+                        <th>Severity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('uploaded_file', filename=pred.image_path) }}"
+                                 alt="Leaf" class="history-thumb"
+                                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><rect fill=%22%23d8f3dc%22 width=%2240%22 height=%2240%22/><text x=%2220%22 y=%2225%22 text-anchor=%22middle%22 fill=%22%232d6a4f%22 font-size=%2216%22>🌿</text></svg>'">
+                        </td>
+                        <td>{{ pred.created_at }}</td>
+                        <td>{{ pred.crop_type or '—' }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'success' if pred.disease_name == 'Healthy' else 'warning' }}">
+                                {{ pred.disease_name }}
+                            </span>
+                        </td>
+                        <td>{{ "%.1f"|format(pred.confidence) }}%</td>
+                        <td>
+                            <span class="severity-badge severity-{{ pred.severity|lower }}">{{ pred.severity }}</span>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{{ url_for('result', prediction_id=pred.id) }}" class="btn btn-sm btn-outline" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('api_report', prediction_id=pred.id) }}" class="btn btn-sm btn-outline" title="PDF">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                            <button class="btn btn-sm btn-danger" onclick="deletePrediction({{ pred.id }})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state large">
+            <i class="fas fa-history"></i>
+            <h3>No predictions found</h3>
+            <p>{% if search %}No results for "{{ search }}".{% else %}Start scanning crops to build your history.{% endif %}</p>
+            <a href="{{ url_for('detect') }}" class="btn btn-primary">Start Detection</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function deletePrediction(id) {
+    if (!confirm('Delete this prediction?')) return;
+    const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+    if (res.ok) location.reload();
+    else alert('Failed to delete');
+}
+</script>
+{% endblock %}

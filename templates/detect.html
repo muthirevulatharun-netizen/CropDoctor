@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Disease Detection{% endblock %}
+
+{% block content %}
+<section class="detect-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">AI Detection</span>
+            <h2>Crop Disease <span class="text-gradient">Detection</span></h2>
+            <p>Upload a leaf image or capture from camera for instant AI analysis</p>
+        </div>
+
+        <div class="detect-grid">
+            <!-- Upload Area -->
+            <div class="detect-upload">
+                <form id="detectForm" action="{{ url_for('api_predict') }}" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="crop_type"><i class="fas fa-seedling"></i> Select Crop (Optional)</label>
+                        <select id="crop_type" name="crop_type" class="form-select">
+                            <option value="">Auto-detect crop</option>
+                            {% for crop in crops %}
+                            <option value="{{ crop }}">{{ crop }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="imageInput" name="image" accept="image/*" hidden>
+                        <div class="upload-content" id="uploadContent">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse files</p>
+                            <span class="upload-hint">PNG, JPG, JPEG, WEBP · Max 16MB</span>
+                        </div>
+                        <div class="preview-content" id="previewContent" style="display:none;">
+                            <img id="imagePreview" src="" alt="Preview">
+                            <button type="button" class="btn btn-sm btn-outline" id="removeImage">
+                                <i class="fas fa-times"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="detect-actions">
+                        <button type="button" class="btn btn-outline" id="cameraBtn">
+                            <i class="fas fa-camera"></i> Use Camera
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="predictBtn" disabled>
+                            <i class="fas fa-brain"></i> Analyze Image
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Camera Modal -->
+                <div class="camera-modal" id="cameraModal" style="display:none;">
+                    <div class="camera-container">
+                        <video id="cameraVideo" autoplay playsinline></video>
+                        <canvas id="cameraCanvas" style="display:none;"></canvas>
+                        <div class="camera-controls">
+                            <button type="button" class="btn btn-primary" id="captureBtn">
+                                <i class="fas fa-camera"></i> Capture
+                            </button>
+                            <button type="button" class="btn btn-outline" id="closeCameraBtn">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="detect-info">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+                    <ol class="steps-list">
+                        <li><span class="step-num">1</span> Upload or capture a clear leaf image</li>
+                        <li><span class="step-num">2</span> Optionally select the crop type</li>
+                        <li><span class="step-num">3</span> AI analyzes the image using CNN model</li>
+                        <li><span class="step-num">4</span> Get disease diagnosis with treatment plan</li>
+                    </ol>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-lightbulb"></i> Tips for Best Results</h3>
+                    <ul class="tips-list">
+                        <li>Use well-lit, clear photos of affected leaves</li>
+                        <li>Fill the frame with the leaf surface</li>
+                        <li>Avoid blurry or distant shots</li>
+                        <li>Include both healthy and diseased areas if possible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <h3>Analyzing Image...</h3>
+                <p>Our AI is examining your crop for diseases</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

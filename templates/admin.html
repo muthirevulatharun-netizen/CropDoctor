@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1><i class="fas fa-shield-alt"></i> Admin Panel</h1>
+                <p>System management and analytics</p>
+            </div>
+        </div>
+
+        <!-- Admin Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-blue"><i class="fas fa-users"></i></div>
+                <div class="stat-info"><h3>{{ total_users }}</h3><p>Total Users</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-green"><i class="fas fa-search"></i></div>
+                <div class="stat-info"><h3>{{ total_predictions }}</h3><p>Total Predictions</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-orange"><i class="fas fa-bug"></i></div>
+                <div class="stat-info"><h3>{{ disease_analytics|length }}</h3><p>Disease Types</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-purple"><i class="fas fa-database"></i></div>
+                <div class="stat-info">
+                    <h3>{% if mongo_connected %}MongoDB{% else %}Offline{% endif %}</h3>
+                    <p>Crop Database</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- User Management -->
+            <div class="dashboard-card full-width">
+                <div class="card-header">
+                    <h3><i class="fas fa-users-cog"></i> User Management</h3>
+                </div>
+                <div class="card-body">
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email }}</td>
+                                <td><span class="badge badge-{{ 'primary' if user.role == 'admin' else 'secondary' }}">{{ user.role }}</span></td>
+                                <td>{{ user.created_at[:10] }}</td>
+                                <td>
+                                    {% if user.role != 'admin' %}
+                                    <button class="btn btn-sm btn-danger" onclick="deleteUser({{ user.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Disease Analytics -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Disease Analytics</h3>
+                </div>
+                <div class="card-body">
+                    {% for d in disease_analytics %}
+                    <div class="analytics-item">
+                        <span>{{ d.disease_name }}</span>
+                        <span class="analytics-count">{{ d.count }} scans · {{ "%.0f"|format(d.avg_conf) }}% avg</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    {% for log in recent_logs %}
+                    <div class="log-item">
+                        <span class="log-action">{{ log.action }}</span>
+                        <span class="log-user">{{ log.username or 'System' }}</span>
+                        <span class="log-time">{{ log.created_at }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- MongoDB Crops -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-leaf"></i> MongoDB Crop Database</h3>
+                </div>
+                <div class="card-body">
+                    <p>Status: <strong>{% if mongo_connected %}Connected{% else %}Fallback mode{% endif %}</strong></p>
+                    <p>Seed crops: <code>python database/mongo_db.py</code></p>
+                    <p>API: <code>GET /api/crops</code> · <code>GET /api/crops/Tomato</code></p>
+                    <a href="{{ url_for('crops_page') }}" class="btn btn-primary btn-sm" style="margin-top: 12px;">
+                        <i class="fas fa-seedling"></i> View Crops
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dataset Info -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-database"></i> Dataset Management</h3>
+                </div>
+                <div class="card-body">
+                    <p>Train the CNN model using the PlantVillage dataset:</p>
+                    <pre class="code-block">python models/train_model.py --data_dir ./dataset/PlantVillage --transfer --epochs 15</pre>
+                    <p class="text-muted">Download from Kaggle: PlantVillage Dataset</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function deleteUser(id) {
+    if (!confirm('Delete this user and all their data?')) return;
+    const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    if (res.ok) location.reload();
+    else { const d = await res.json(); alert(d.error || 'Failed'); }
+}
+</script>
+{% endblock %}

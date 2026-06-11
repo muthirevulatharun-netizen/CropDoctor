@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container animate-fade-up">
+        <div class="auth-header">
+            <i class="fas fa-leaf auth-logo"></i>
+            <h2>Create Account</h2>
+            <p>Join AgriVision AI and protect your crops</p>
+        </div>
+        <form method="POST" class="auth-form" novalidate>
+            <div class="form-group">
+                <label for="full_name"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="full_name" name="full_name" placeholder="John Doe" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="username"><i class="fas fa-at"></i> Username</label>
+                <input type="text" id="username" name="username" required placeholder="johndoe" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" name="password" required placeholder="Min 8 chars, uppercase, number" autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+        <p class="auth-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}

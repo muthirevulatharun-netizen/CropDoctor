@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Detection Result{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="result-section">
+    <div class="container">
+        <div class="result-header animate-fade-up">
+            <a href="{{ url_for('detect') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> New Scan</a>
+            <h1>Detection Result</h1>
+        </div>
+
+        <div class="result-grid">
+            <!-- Main Result -->
+            <div class="result-main">
+                <div class="result-card primary-result">
+                    <div class="result-image">
+                        {% if prediction.image_path %}
+                        <img src="{{ url_for('uploaded_file', filename=prediction.image_path) }}" alt="Analyzed leaf">
+                        {% else %}
+                        <div class="no-image"><i class="fas fa-leaf"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="result-details">
+                        <div class="result-badge severity-{{ prediction.severity|lower }}">
+                            {{ prediction.severity }} Severity
+                        </div>
+                        <h2>{{ prediction.disease_name }}</h2>
+                        <p class="result-crop"><i class="fas fa-seedling"></i> {{ prediction.crop_type }}</p>
+
+                        <div class="confidence-display">
+                            <div class="confidence-header">
+                                <span>Confidence Score</span>
+                                <strong>{{ "%.1f"|format(prediction.confidence) }}%</strong>
+                            </div>
+                            <div class="confidence-bar-container">
+                                <div class="confidence-bar-fill" style="width: {{ prediction.confidence }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top 3 Predictions -->
+                {% if prediction.top_predictions %}
+                <div class="result-card">
+                    <h3><i class="fas fa-list-ol"></i> Top 3 Probable Diseases</h3>
+                    <div class="top-predictions">
+                        {% for pred in prediction.top_predictions %}
+                        <div class="top-pred-item">
+                            <div class="pred-rank">{{ loop.index }}</div>
+                            <div class="pred-details">
+                                <strong>{{ pred.disease_name }}</strong>
+                                <span>{{ pred.crop }}</span>
+                            </div>
+                            <div class="pred-bar-wrap">
+                                <div class="pred-bar" style="width: {{ pred.confidence }}%"></div>
+                                <span>{{ "%.1f"|format(pred.confidence) }}%</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Disease Info Sidebar -->
+            <div class="result-sidebar">
+                <div class="result-card info-card">
+                    <h3><i class="fas fa-file-medical"></i> Disease Information</h3>
+                    <div class="info-section">
+                        <h4><i class="fas fa-eye"></i> Symptoms</h4>
+                        <p>{{ disease_info.symptoms }}</p>
+                    </div>
+                    <div class="info-section">
+                        <h4><i class="fas fa-bug"></i> Causes</h4>
+                        <p>{{ disease_info.causes }}</p>
+                    </div>
+                    <div class="info-section">
+                        <h4><i class="fas fa-shield-alt"></i> Prevention</h4>
+                        <p>{{ disease_info.prevention }}</p>
+                    </div>
+                    <div class="info-section">
+                        <h4><i class="fas fa-leaf"></i> Organic Treatment</h4>
+                        <p>{{ disease_info.organic_treatment }}</p>
+                    </div>
+                    <div class="info-section">
+                        <h4><i class="fas fa-flask"></i> Chemical Treatment</h4>
+                        <p>{{ disease_info.chemical_treatment }}</p>
+                    </div>
+                    <div class="info-section">
+                        <h4><i class="fas fa-seedling"></i> Fertilizer Suggestions</h4>
+                        <p>{{ disease_info.fertilizer }}</p>
+                    </div>
+                </div>
+
+                {% if prediction.recommendations %}
+                <div class="result-card">
+                    <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+                    <ul class="recommendations-list">
+                        {% for rec in prediction.recommendations %}
+                        <li><i class="fas fa-check"></i> {{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="result-actions">
+                    {% if prediction.id %}
+                    <a href="{{ url_for('api_report', prediction_id=prediction.id) }}" class="btn btn-primary btn-block">
+                        <i class="fas fa-file-pdf"></i> Download PDF Report
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline btn-block">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

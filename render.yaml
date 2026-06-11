@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: agrivision-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.7
+      - key: WEATHER_API_KEY
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: agrivision
+    disk:
+      name: agrivision-data
+      mountPath: /opt/render/project/src/database
+      sizeGB: 1
